@@ -1,0 +1,24 @@
+# 需求势能3.0 (DPU) - 依赖清单
+# 安装方式: pip install -r requirements.txt
+
+# 核心依赖
+numpy>=1.24.0
+pandas>=2.0.0
+
+# Streamlit前端框架
+streamlit>=1.28.0
+plotly>=5.15.0
+
+# LLM客户端（通义千问/DeepSeek使用openai兼容API）
+openai>=1.0.0
+requests>=2.31.0
+
+# 可选依赖
+# ollama>=0.1.0  # 如果需要使用Ollama Python客户端
+# openclaw>=1.0.0  # 如果需要使用OpenClaw执行引擎
+
+# 开发工具
+python-dotenv>=1.0.0
+
+# 测试工具
+pytest>=7.0.0

@@ -1,0 +1,98 @@
+# 需求势能3.0 - 黑盒化编译说明
+
+## 已完成的工作
+
+1. ✅ 创建了 Python 3.12 的虚拟环境 (venv312/)
+2. ✅ 查看了所有需要黑盒的核心文件
+3. ✅ 创建了 setup.py 编译脚本
+
+## 当前状态
+
+- **Python 3.14 环境**：已有 Cython 3.2.4，但缺少 setuptools（沙箱权限限制无法安装）
+- **Python 3.12 环境**：已创建 venv312，但网络超时无法安装依赖
+
+## 在你自己的环境中完成编译的步骤
+
+### 1. 准备环境
+
+确保你有一个安装了以下内容的 Python 3.12 环境：
+```bash
+pip install cython setuptools numpy
+```
+
+### 2. 编译 core 模块
+
+在项目根目录下运行：
+```bash
+python setup.py build_ext --inplace
+```
+
+### 3. 验证编译结果
+
+编译成功后，`core/` 目录下会生成以下文件（.pyd 为 Windows 二进制文件）：
+- core/config.cp312-win_amd64.pyd
+- core/conflict.cp312-win_amd64.pyd
+- core/demands.cp312-win_amd64.pyd
+- core/engine.cp312-win_amd64.pyd
+- core/matrix.cp312-win_amd64.pyd
+- core/potential.cp312-win_amd64.pyd
+- core/suppression.cp312-win_amd64.pyd
+
+同时会有一些临时的 `.c` 和 `.build` 文件，这些可以删除。
+
+### 4. 删除源代码（注意：保留 __init__.py！）
+
+编译成功后，删除 `core/` 目录下的这些 Python 源文件：
+```
+core/config.py
+core/conflict.py
+core/demands.py
+core/engine.py
+core/matrix.py
+core/potential.py
+core/suppression.py
+```
+
+**必须保留**：`core/__init__.py`
+
+### 5. 测试项目是否正常工作
+
+运行：
+```bash
+python run.py
+```
+
+## 需要黑盒的文件清单（🔴 核心算法）
+
+| 文件 | 说明 |
+|------|------|
+| core/demands.py | 12维需求定义 |
+| core/matrix.py | 12×12关联矩阵 |
+| core/config.py | 权重配置 |
+| core/potential.py | 4步势能计算 |
+| core/suppression.py | 层级压制机制 |
+| core/conflict.py | 冲突仲裁 |
+| core/engine.py | DPU主引擎 |
+
+## 公开的文件（🟡 接口层 / 🟢 前端展示）
+
+- llm_client/ （全部公开）
+- pages/ （全部公开）
+- home.py
+- main.py
+- run.py
+- requirements.txt
+- config.json
+- README.md
+
+## 注意事项
+
+1. **版本绑定**：.pyd 文件与 Python 版本和操作系统绑定
+   - Python 3.12 编译的只能在 Python 3.12 上用
+   - Windows 编译的只能在 Windows 上用
+   
+2. **__init__.py**：必须保留，否则 import 会失败
+
+3. **调试建议**：黑盒前确保项目完全正常工作
+
+4. **备份**：建议在编译前先备份项目
